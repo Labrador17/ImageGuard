@@ -1,0 +1,24 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "ImageGuard: Desktop App",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/app.py",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "ImageGuard: Demo CLI",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/app.py",
+      "args": [
+        "demo_manipulated.png",
+        "--output",
+        "imageguard_result.png"
+      ],
+      "console": "integratedTerminal"
+    }
+  ]
+}
