@@ -1,0 +1,35 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Create environment and install dependencies",
+      "type": "shell",
+      "windows": {
+        "command": "py -m venv .venv; .venv\\Scripts\\python -m pip install -r requirements.txt"
+      },
+      "linux": {
+        "command": "python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt"
+      },
+      "osx": {
+        "command": "python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Run tests",
+      "type": "shell",
+      "windows": {"command": ".venv\\Scripts\\python -m pytest -q"},
+      "linux": {"command": ".venv/bin/python -m pytest -q"},
+      "osx": {"command": ".venv/bin/python -m pytest -q"},
+      "problemMatcher": []
+    },
+    {
+      "label": "Run demo (command line)",
+      "type": "shell",
+      "windows": {"command": ".venv\\Scripts\\python app.py demo_manipulated.png --output imageguard_result.png"},
+      "linux": {"command": ".venv/bin/python app.py demo_manipulated.png --output imageguard_result.png"},
+      "osx": {"command": ".venv/bin/python app.py demo_manipulated.png --output imageguard_result.png"},
+      "problemMatcher": []
+    }
+  ]
+}
