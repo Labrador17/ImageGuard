@@ -22,6 +22,14 @@
       "linux": {"command": ".venv/bin/python -m pytest -q"},
       "osx": {"command": ".venv/bin/python -m pytest -q"},
       "problemMatcher": []
+    },
+    {
+      "label": "Run demo (command line)",
+      "type": "shell",
+      "windows": {"command": ".venv\\Scripts\\python app.py demo_manipulated.png --output imageguard_result.png"},
+      "linux": {"command": ".venv/bin/python app.py demo_manipulated.png --output imageguard_result.png"},
+      "osx": {"command": ".venv/bin/python app.py demo_manipulated.png --output imageguard_result.png"},
+      "problemMatcher": []
     }
   ]
 }

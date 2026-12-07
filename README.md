@@ -1,23 +1,31 @@
 # ImageGuard
 
-ImageGuard is a Python application that screens a digital image for **copy-move manipulation**—an edit in which part of an image is copied and placed elsewhere in the same image. It displays the original image beside a marked result and highlights suspicious regions.
+ImageGuard checks a digital image for **copy-move manipulation**, where part of an image is copied and pasted elsewhere in the same image. It shows the original image beside a marked copy with the suspicious regions highlighted.
 
 ## Features
 
-- Desktop interface for opening, analyzing, and saving images
-- Command-line mode for repeatable demonstrations
-- Supports JPG, PNG, BMP, and TIFF images
-- Highlights both the likely source and copied region
-- Reports a screening verdict, confidence estimate, and consistent-match count
-- Includes automated tests with a synthetic manipulated image
+- Desktop app for opening, analyzing and saving images
+- Command-line mode for scripts and quick checks
+- Reads JPG, PNG, BMP, TIFF and WebP, including PNGs with transparent backgrounds
+- Finds copies that were moved, rotated, resized, mirrored, blurred or JPEG-compressed
+- Reports several copied regions per image and outlines each one along its actual shape
+- Reports a verdict, a confidence estimate, and how each copy was moved and edited
+- Automated tests run on GitHub for Python 3.10–3.13
 
-## Open in Visual Studio Code
+## Requirements
 
-1. Download and extract the project ZIP.
-2. Open Visual Studio Code.
-3. Select **File > Open Folder** and choose the extracted `ImageGuard_Project` folder.
-4. Install the recommended Microsoft Python extension when prompted.
-5. Open **Terminal > New Terminal** and run the Windows commands below:
+- **Python 3.10 or newer.** Check with `python --version` (Windows) or `python3 --version` (macOS/Linux).
+- **Tkinter**, for the desktop app only. The command-line mode works without it.
+  - Windows and macOS (python.org installer): included.
+  - Ubuntu/Debian/WSL: `sudo apt install python3-tk python3-venv`
+  - Fedora: `sudo dnf install python3-tkinter`
+  - macOS with Homebrew Python: `brew install python-tk`
+
+## Quick start
+
+Run these commands from the project folder (the folder that contains `app.py`).
+
+### Windows (PowerShell)
 
 ```powershell
 py -m venv .venv
@@ -26,83 +34,139 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
-You can also select **Run and Debug** and choose **ImageGuard: Desktop App**. The included Visual Studio Code settings provide launch configurations, test discovery, recommended extensions, and setup tasks.
+If PowerShell says running scripts is disabled, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, then activate again.
 
-> If you mean the full Microsoft Visual Studio IDE rather than Visual Studio Code, open the folder using **File > Open > Folder**, install the Python development workload, select the `.venv` interpreter, and set `app.py` as the startup file.
-
-## Installation from any terminal
-
-Python 3.10 or newer is recommended.
+### macOS / Linux / WSL
 
 ```bash
-python -m venv .venv
-# Windows: .venv\Scripts\activate
-# macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-Tkinter is included with standard Windows and macOS Python installations. On Ubuntu/Debian, install it with `sudo apt install python3-tk` if needed.
-
-## Run the desktop application
-
-```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 python app.py
 ```
 
-Select **Open Image**, choose a photograph, and select **Analyze**. Red shading and yellow boxes mark suspicious regions. Use **Save Marked Image** to export the result.
+After activating the environment, your prompt starts with `(.venv)`. Activate it again every time you open a new terminal.
 
-## Run from the command line
+> **WSL:** The desktop window needs Windows 11 or Windows 10 build 19044 or later, which include WSLg. Check that `echo $DISPLAY` prints something. On older Windows versions, use the command-line mode below.
+
+## Using the desktop app
+
+1. Run `python app.py`.
+2. Click **Open image…**, click the empty **Original** panel, or press `Ctrl+O`, then choose a photo. Analysis starts automatically.
+3. Read the result:
+   - The **Analysis** panel shades suspicious areas red and outlines each region in yellow. When there is more than one copied region, the two areas of each pair share a number.
+   - The **Result** card on the right shows the verdict, the confidence, the number of copied regions and consistent matches, how far the main copy was moved (for example `→ 330  ↓ 200 px`), and how it was edited (for example *Mirrored, rotated 15°*).
+4. Double-click either image to open it at full size. Drag to pan, and press `Esc` to close.
+5. To re-run the analysis, change **Sensitivity**:
+   - **High** catches smaller copies but gives more false alarms.
+   - **Low** reports only strong evidence.
+6. Click **Save result…** or press `Ctrl+S` to export the marked image.
+7. Click **Clear** or press `Ctrl+W` to remove the image and results and start again. This also cancels an analysis in progress and closes full-size views. Your image file is not affected.
+
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl+O` | Open an image |
+| `Ctrl+Enter` or `F5` | Analyze again |
+| `Ctrl+S` | Save the marked image |
+| `Ctrl+W` | Clear the image and results |
+| Double-click an image | View it at full size |
+
+The window stays responsive during analysis, because the analysis runs in the background.
+
+## Using the command line
 
 ```bash
-python app.py input.jpg --output result.png
+python app.py INPUT_IMAGE --output RESULT.png
 ```
 
-## Run the tests
+Try it with the included sample:
 
 ```bash
-pytest -q
+python app.py demo_manipulated.png --output imageguard_result.png
 ```
 
-## Publish to GitHub
+Expected output:
 
-Create an empty repository on GitHub without adding a README or `.gitignore`. Then run these commands from the project folder, replacing the example URL with your repository URL:
+```text
+Possible copy-move manipulation detected: 1 copied region (… consistent matches).
+Manipulation suspected: yes
+Confidence: …%
+Region 1: area at (360, 230) size 140×121 matches area at (30, 30) size 140×121; moved only; … matches
+Marked image: imageguard_result.png
+```
+
+- If you leave out `--output`, the result is saved as `imageguard_result.png`.
+- If the output name has no extension, `.png` is added.
+- On error (for example, a missing or unreadable file), the program prints a message and exits with status 1.
+
+## Running the tests
 
 ```bash
-git init
-git add .
-git commit -m "Initial ImageGuard implementation"
-git branch -M main
-git remote add origin https://github.com/YOUR-USERNAME/ImageGuard.git
-git push -u origin main
+python -m pip install -r requirements.txt   # includes pytest
+python -m pytest -q
 ```
 
-The included `.gitignore` prevents the virtual environment, caches, and generated results from being uploaded. GitHub Actions automatically runs the tests with Python 3.10, 3.11, and 3.12 after every push or pull request.
+The desktop interface tests in `tests/test_app_gui.py` are skipped automatically when no display is available. To run them on a headless Linux machine, use `xvfb-run -a python -m pytest -q`.
+
+## Visual Studio Code
+
+1. Open the project folder with **File > Open Folder**.
+2. Install the recommended **Python** extension when prompted.
+3. Run **Terminal > Run Task… > Create environment and install dependencies**.
+4. Press `Ctrl+Shift+P`, choose **Python: Select Interpreter**, and pick the `.venv` interpreter.
+5. Open **Run and Debug** and start one of these:
+   - **ImageGuard: Desktop App** opens the window.
+   - **ImageGuard: Demo CLI** analyzes `demo_manipulated.png` and writes `imageguard_result.png`.
+
+The **Run tests** and **Run demo (command line)** tasks are also available under **Terminal > Run Task…**.
+
+## Troubleshooting
+
+| Problem | Fix |
+| --- | --- |
+| `ModuleNotFoundError: No module named 'cv2'` (or `numpy`, `PIL`) | The virtual environment is not active, or dependencies are not installed. Activate `.venv` and run `python -m pip install -r requirements.txt`. |
+| `the desktop interface needs Tkinter` | Install Tkinter (see Requirements), or use the command-line mode. |
+| `could not open a window` / `no display name` | No graphical display is available (SSH, older WSL, headless server). Use the command-line mode. |
+| `error: externally-managed-environment` | You are installing into the system Python. Create and activate `.venv` first. |
+| `python` not found on Windows | Use `py` instead of `python`, or reinstall Python with **Add python.exe to PATH** checked. |
+| `ImportError: libGL.so.1` on Linux | Run `sudo apt install libgl1`, or replace `opencv-python` with `opencv-python-headless` (CLI only). |
 
 ## How it works
 
-The program locates distinctive visual points, compares their local appearance, and groups matches that share the same movement across the image. A sufficiently large group suggests that a region may have been copied and repositioned. The marked output helps a person review the evidence.
+1. **Find points.** ImageGuard finds thousands of distinctive points (SIFT features). It uses a low contrast threshold so faint detail in flat areas such as sky or walls still counts, and spreads the points evenly over the image.
+2. **Match points.** It compares every point with every other point in the same image. It also compares each point with a mirrored version of the image, to catch copies that were flipped before pasting.
+3. **Fit a transform.** Every point in a pasted copy relates to its source by the same movement, which may include rotation, resizing or mirroring. ImageGuard fits that movement to groups of matches (RANSAC) and keeps each group that agrees closely. Each kept group becomes a copied region, so one image can report several.
+4. **Rule out natural symmetry.** A group is discarded if the "copy" overlaps or touches its source. This happens with faces, wheels, building fronts and repeating textures, which mirror or repeat onto themselves.
+5. **Outline the copy.** The copy is lined up with its source using the fitted transform, and the two are compared pixel by pixel. The area where they match becomes the outline.
+
+Large photos are analyzed at up to 1600 pixels on the longest side, which takes about 2 seconds for a 12-megapixel photo. Transparent areas of PNG images are excluded.
 
 ## Scope and limitations
 
-ImageGuard is a screening and educational tool, not a forensic guarantee. Naturally repeated patterns—windows, tiles, leaves, or brickwork—can cause false warnings. Very smooth areas, very small copies, major rotations, or heavy editing may be missed. A result should support, not replace, human investigation.
+ImageGuard is a screening and teaching tool, not forensic proof.
+
+- Naturally repeated content, such as windows, tiles, leaves or grass, can cause false warnings.
+- It can miss copies in very smooth areas (clear sky, plain walls), especially after blurring or JPEG compression, because there is too little detail to match.
+- It can miss very small copies (under about 50 pixels across) and copies that were heavily retouched after pasting.
+- It cannot tell which of the two areas is the original and which is the copy.
+- The confidence value is a heuristic based on the number of matches, not a probability.
+- It only looks for content copied within the same image. It does not detect material pasted in from another photo or AI-generated edits.
+
+Use a result to guide a closer look, not to replace one.
 
 ## Project structure
 
 ```text
-ImageGuard_Project/
-├── .github/workflows/tests.yml  # Automatic GitHub testing
-├── .vscode/                     # VS Code launch, tasks, and settings
-├── tests/test_detector.py       # Automated tests
-├── app.py                       # Desktop interface and CLI
-├── detector.py                  # Copy-move detection logic
-├── demo_manipulated.png         # Sample input
-├── demo_result.png              # Expected marked result
-├── pyproject.toml               # Project metadata
+ImageGuard/
+├── .github/workflows/tests.yml  # Runs the tests on GitHub for every push and pull request
+├── .vscode/                     # VS Code launch configurations, tasks and settings
+├── tests/test_detector.py       # Detector and command-line tests
+├── tests/test_app_gui.py        # Desktop interface tests
+├── app.py                       # Desktop app and command-line entry point
+├── detector.py                  # Image loading and copy-move detection
+├── demo_manipulated.png         # Sample manipulated image
+├── demo_result.png              # Marked result for the sample (output of the command above)
+├── pyproject.toml               # Project metadata and pytest settings
 ├── requirements.txt             # Python dependencies
-└── README.md                    # Setup and usage guide
+└── README.md
 ```
-
-- `app.py` — desktop interface and command-line entry point
-- `detector.py` — copy-move detection logic
-- `tests/test_detector.py` — automated tests
-- `requirements.txt` — Python dependencies
